@@ -1,55 +1,24 @@
 ---
-- name: "Find patterns files in /var/log"
-  ansible.builtin.find:
-    paths: /var/log/
-    recurse: true
-    patterns:
-      - "*.gz"
-      - "*.xz"
-      - "*log.[0-9]"
-      - "*.[0-9].log"
-  register: gz_files
-
-- name: "Delete this files"
-  ansible.builtin.file:
-    path: "{{ item.path }}"
-    state: absent
-  loop: "{{ gz_files.files }}"
-  when: gz_files.matched > 0
-
-- name: "Find files not updated in the last 10 days"
-  ansible.builtin.find:
-    paths: /var/log/
-    recurse: true
-    file_type: file
-    age: "10d"
-    age_stamp: mtime
-  register: old_files
-
-- name: "Delete this files"
-  ansible.builtin.file:
-    path: "{{ item.path }}"
-    state: absent
-  loop: "{{ old_files.files }}"
-  when: old_files.matched > 0
+- name: "Delete the rotated logs and the files not updated in the last 10 days"
+  ansible.builtin.command:
+    argv: [find, /var/log, -type, f, "!", -name, ".*",
+           "(", -name, "*.gz", -o, -name, "*.xz", -o, -name, "*log.[0-9]", -o, -name, "*.[0-9].log", -o, -mtime, "+9", ")",
+           -print, -delete]
+  register: __cleanpacker_logs
+  changed_when: __cleanpacker_logs.stdout | length > 0
 
 - name: "Delete files and dirs"
-  ansible.builtin.file:
-    path: "/var/log/{{ item }}"
-    state: absent
-  with_items:
-    - installer
-    - fontconfig.log
-    - README
-    - runit
+  ansible.builtin.command:
+    argv: [find, /var/log, -mindepth, "1", -maxdepth, "1",
+           "(", -name, installer, -o, -name, fontconfig.log, -o, -name, README, -o, -name, runit, ")",
+           -print, -exec, rm, -rf, "{}", +]
+  register: __cleanpacker_dirs
+  changed_when: __cleanpacker_dirs.stdout | length > 0
 
+# find ends with an error when one of the folders does not exist
 - name: "Delete empty dirs only"
-  ansible.builtin.command: "rmdir /var/log/{{ item }}"
-  loop:
-    - sysstat
-    - salt
-    - vmware-imc
-    - private
-    - apparmor
+  ansible.builtin.command:
+    argv: [find, /var/log/sysstat, /var/log/salt, /var/log/vmware-imc, /var/log/private, /var/log/apparmor,
+           -maxdepth, "0", -type, d, -empty, -delete]
   changed_when: false
   failed_when: false

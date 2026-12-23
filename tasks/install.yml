@@ -42,4 +42,5 @@
 - name: Set root account password maximum age
   ansible.builtin.user:
     name: root
-    password_expire_max: "{{ cleanpacker_change_root_max_age | default(365) }}"
+    password_expire_max: "{{ cleanpacker_change_root_max_age }}"
+  when: cleanpacker_change_root_max_age | string | length > 0

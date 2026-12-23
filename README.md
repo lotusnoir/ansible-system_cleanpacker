@@ -79,7 +79,7 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 |----------|---------|--------------|
 | `cleanpacker_clean_machine_id` | `"false"` | Truncate `/etc/machine-id`, remove `/var/lib/dbus/machine-id`, and re-create it as a symlink to `/etc/machine-id` — ensures each clone generates its own unique machine ID on first boot. |
 | `cleanpacker_clean_consul_node_id` | `false` | If `/opt/consul/node-id` exists: stop the `consul` service and remove the file, so each clone registers with a fresh Consul node ID. |
-| `cleanpacker_change_root_max_age` | `365` | Maximum password age (days) set on the root account. |
+| `cleanpacker_change_root_max_age` | `""` | Maximum password age (days) set on the root account. Empty: not changed. Once the password has expired, the cron jobs of root can stop. A host on which `365` was already applied keeps it: set `99999` to remove the limit. |
 
 ### Package manager
 

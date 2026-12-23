@@ -12,4 +12,5 @@ cleanpacker_hypervisor: "vmware"  # reserved, not used yet (noqa: role-check)
 cleanpacker_clean_machine_id: "false"
 cleanpacker_clean_repo_hold: "false"
 cleanpacker_remove_rc_local: "false"
-cleanpacker_change_root_max_age: 365
+# Days before the root password expires: once expired, the cron jobs of root can stop. Empty: not changed
+cleanpacker_change_root_max_age: ""
